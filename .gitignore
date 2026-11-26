@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+build/
+
+# Third-party data, fetched by scripts/reproduce.sh
+external/
+
+# Scratch, private notes and local tool configuration
+runs/
+.private/
+.mcp.json
+
+# Reports and papers are kept private
+docs/
+
+# Tool caches
+.ruff_cache/
+.pytest_cache/

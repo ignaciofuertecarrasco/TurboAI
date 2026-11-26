@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "turboai"
+version = "1.0.0"
+description = "Validated, verified OpenFOAM CFD of the VKI LS-89 transonic turbine vane, with aero-thermal boundary conditions and a one-call API"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = [
+    "numpy>=1.26", "scipy>=1.12", "pandas>=2.2", "matplotlib>=3.8", "scikit-learn>=1.5",
+    "joblib>=1.4", "gmsh>=4.13", "meshio>=5.3", "pyvista>=0.44",
+]
+
+[project.optional-dependencies]
+ml = ["torch>=2.5"]   # MLP ensembles in turboai.ml.surrogates (shared by the companion repositories)
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+include = ["turboai*"]
+
+[tool.setuptools.package-data]
+turboai = ["data/*.dat"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["openfoam: needs an OpenFOAM installation (run through scripts/ofenv.sh)"]

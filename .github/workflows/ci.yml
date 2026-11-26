@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint-and-unit-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: System libraries for gmsh
+        run: sudo apt-get update && sudo apt-get install -y libglu1-mesa libxcursor1 libxft2 libxinerama1 libgomp1
+      - name: Install
+        run: |
+          pip install -e ".[dev]"
+      - name: Lint
+        run: ruff check .
+      - name: Unit tests (no OpenFOAM)
+        run: pytest -q -m "not openfoam"
+
+  openfoam-smoke-test:
+    # mesh -> OpenFOAM -> post-processing on a short run, inside the official OpenFOAM image,
+    # with the project's fvOption library compiled from source
+    runs-on: ubuntu-24.04
+    container: opencfd/openfoam-default:2512
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python environment
+        run: |
+          apt-get update && apt-get install -y git python3-venv libglu1-mesa libxcursor1 libxft2 libxinerama1 libgomp1 libgl1
+          python3 -m venv /opt/venv
+          /opt/venv/bin/pip install -e ".[dev]"
+      - name: Build the OpenFOAM extension and run the smoke test
+        shell: bash
+        run: |
+          source /usr/lib/openfoam/openfoam*/etc/bashrc || true
+          bash scripts/build_openfoam_libs.sh
+          /opt/venv/bin/pytest -q -m openfoam

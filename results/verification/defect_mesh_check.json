@@ -1,0 +1,51 @@
+{
+ "baseline_zeta_coarse_pct": 4.795678648231163,
+ "baseline_zeta_fine_pct": 4.699648547054804,
+ "defects": [
+  {
+   "id": "up046",
+   "dzeta_coarse_pp": 0.004193445613048102,
+   "dzeta_fine_pp": 0.02388160885606269,
+   "dmdot_coarse_pct": -0.016676428624917694,
+   "dmdot_fine_pct": -0.004053815648419334,
+   "dalpha2_coarse_deg": 0.0022472692375856695,
+   "dalpha2_fine_deg": -0.0012487104483511757
+  },
+  {
+   "id": "up094",
+   "dzeta_coarse_pp": 0.31976512126816525,
+   "dzeta_fine_pp": 0.20383094391579898,
+   "dmdot_coarse_pct": 0.16468944176912803,
+   "dmdot_fine_pct": 0.23364625222721536,
+   "dalpha2_coarse_deg": -0.05153599886148186,
+   "dalpha2_fine_deg": -0.05270205062717537
+  },
+  {
+   "id": "lp038",
+   "dzeta_coarse_pp": 0.5434649836468117,
+   "dzeta_fine_pp": 0.5104308756755848,
+   "dmdot_coarse_pct": -1.6003186994897556,
+   "dmdot_fine_pct": -1.6571108870420237,
+   "dalpha2_coarse_deg": 0.20542058584420886,
+   "dalpha2_fine_deg": 0.2179356267807009
+  },
+  {
+   "id": "lp062",
+   "dzeta_coarse_pp": 1.7044752739324807,
+   "dzeta_fine_pp": 1.6647714109914626,
+   "dmdot_coarse_pct": -0.48035563220164557,
+   "dmdot_fine_pct": -0.4670953715628645,
+   "dalpha2_coarse_deg": -0.06017003120678055,
+   "dalpha2_fine_deg": -0.05951068282652727
+  },
+  {
+   "id": "lm062",
+   "dzeta_coarse_pp": 0.20685498998813182,
+   "dzeta_fine_pp": 0.12084162080547578,
+   "dmdot_coarse_pct": 0.1261270067223652,
+   "dmdot_fine_pct": 0.14459568335349893,
+   "dalpha2_coarse_deg": -0.03496762737023573,
+   "dalpha2_fine_deg": -0.03200569120215846
+  }
+ ]
+}
