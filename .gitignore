@@ -19,3 +19,6 @@ docs/
 # Tool caches
 .ruff_cache/
 .pytest_cache/
+
+# Single runs of turboai.cfd.run_point (local results)
+results/points/
