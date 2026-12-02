@@ -71,9 +71,10 @@ def mis_cases(xs, truth, pred_a, std_a, pred_b, titles, out, title, labels=("POD
         ax.set_xlabel("x / c_ax")
     for ax in axs[:, 0]:
         ax.set_ylabel("Isentropic Mach number")
-    axs[0, -1].legend(frameon=False, loc="lower right")
+    h, lab = axs[0, -1].get_legend_handles_labels()
+    fig.legend(h, lab, frameon=False, loc="lower center", ncol=len(lab))     # outside the axes: no curve hidden
     fig.suptitle(title)
-    fig.tight_layout()
+    fig.tight_layout(rect=(0, 0.035, 1, 1))
     fig.savefig(out, dpi=150)
     plt.close(fig)
 
@@ -94,9 +95,11 @@ def relevance(gps: dict, input_names, out, title):
         ax.bar(np.arange(len(input_names)) + q * w, rel / rel.max(), w, label=LABELS.get(k, k).split(" [")[0])
     ax.set_xticks(np.arange(len(input_names)) + w * (len(gps) - 1) / 2, input_names, rotation=10)
     ax.set_ylabel("relative relevance (1/ℓ)")
-    ax.set_ylim(0, 1.25)
-    ax.set_title(title)
-    ax.legend(frameon=False, fontsize=9, ncol=len(gps), loc="upper center")
+    ax.set_ylim(0, 1.05)
+    ncol = len(gps) if len(input_names) >= 6 else 2          # a narrow figure gets a two-row legend
+    ax.set_title(title, pad=18 + 14 * -(-len(gps) // ncol))
+    # above the axes, under the title: it never covers a bar or a tick label
+    ax.legend(frameon=False, fontsize=9, ncol=ncol, loc="lower center", bbox_to_anchor=(0.5, 1.0))
     fig.tight_layout()
     fig.savefig(Path(out), dpi=160)
     plt.close(fig)

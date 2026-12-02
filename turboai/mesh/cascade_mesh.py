@@ -32,6 +32,9 @@ PRESETS = {
     "fine": {},
     "coarse": dict(y1=3e-6, growth=1.22, bl_thick=1.0e-3, h_wall=4.5e-4, h_le=1.3e-4, h_te=7e-5,
                    h_far=2.6e-3, h_wake=9e-4),
+    # every size of "fine" divided by about 1.6 (the coarse-to-fine ratio), for the grid convergence study
+    "xfine": dict(y1=1.3e-6, growth=1.10, bl_thick=1.2e-3, h_wall=1.55e-4, h_le=5e-5, h_te=2.5e-5,
+                  h_far=9.4e-4, h_wake=3.1e-4),
 }
 
 

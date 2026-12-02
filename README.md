@@ -12,8 +12,8 @@
 </p>
 
 <p align="center">
-  <sub>Part of <a href="https://ignaciofuertecarrasco.github.io/cax-portfolio/"><b>One turbine vane, the whole CAX chain</b></a>: ten small open-source projects around one public turbine benchmark</sub><br>
-  <sub><b>CFD</b> · <a href="https://github.com/ignaciofuertecarrasco/openfoam-viscous-work">viscous work</a> · <a href="https://github.com/ignaciofuertecarrasco/turboai-surrogates">surrogates</a> · <a href="https://github.com/ignaciofuertecarrasco/turboai-shape-ml">shape ML</a> · <a href="https://github.com/ignaciofuertecarrasco/turboai-damage">damage</a> · <a href="https://github.com/ignaciofuertecarrasco/turboai-agent">agent</a> · <a href="https://github.com/ignaciofuertecarrasco/vane-thermomech">CAD → FEA → CAM</a> · <a href="https://github.com/ignaciofuertecarrasco/cax-components">components</a> · <a href="https://github.com/ignaciofuertecarrasco/vane-incidence">incidence</a> · <a href="https://github.com/ignaciofuertecarrasco/turboai-neural-operator">neural operator</a></sub>
+  <sub>Part of <a href="https://ignaciofuertecarrasco.github.io/cax-portfolio/"><b>One turbine vane, the whole CAX chain</b></a>: twelve small open-source projects around one public turbine benchmark</sub><br>
+  <sub><b>CFD</b> · <a href="https://github.com/ignaciofuertecarrasco/openfoam-viscous-work">viscous work</a> · <a href="https://github.com/ignaciofuertecarrasco/turboai-surrogates">surrogates</a> · <a href="https://github.com/ignaciofuertecarrasco/turboai-shape-ml">shape ML</a> · <a href="https://github.com/ignaciofuertecarrasco/turboai-damage">damage</a> · <a href="https://github.com/ignaciofuertecarrasco/turboai-agent">agent</a> · <a href="https://github.com/ignaciofuertecarrasco/vane-thermomech">CAD → FEA → CAM</a> · <a href="https://github.com/ignaciofuertecarrasco/cax-components">components</a> · <a href="https://github.com/ignaciofuertecarrasco/vane-incidence">incidence</a> · <a href="https://github.com/ignaciofuertecarrasco/turboai-neural-operator">neural operator</a> · <a href="https://github.com/ignaciofuertecarrasco/turboai-multifidelity">multi-fidelity</a> · <a href="https://github.com/ignaciofuertecarrasco/turboai-agent-eval">agent evaluation</a></sub>
 </p>
 <!-- header:end -->
 
@@ -26,7 +26,7 @@ laptop CPU.**
 
 | **Mach 0.84 · 1.02** | **513** | **0.05 pp** | **4 %** |
 |:-:|:-:|:-:|:-:|
-| validated against the VKI wind tunnel, two meshes | simulations, each audited for mesh, convergence and mass balance | iterative error of the loss; remeshing noise 0.06 pp | stagnation heat transfer vs the Frössling correlation |
+| validated against the VKI wind tunnel; three-mesh GCI | simulations, each audited for mesh, convergence and mass balance | iterative error of the loss; remeshing noise 0.06 pp | stagnation heat transfer vs the Frössling correlation |
 <!-- glance:end -->
 
 
@@ -45,8 +45,8 @@ blade outline ─► 6-parameter shape family ─► gmsh periodic mesh (y+ ≈ 
 
 | | |
 |---|---|
-| **Validation** | `rhoSimpleFoam` + k-ω SST against the VKI measurements at exit Mach 0.84 (subsonic) and 1.02 (transonic, shock on the suction side), on two meshes |
-| **Verification** | discretisation error by the grid convergence index, iterative error (loss changes by 0.05 % points when runs are continued to 4000 iterations), remeshing noise (0.06 % points), every case audited for mesh validity, convergence and mass conservation (imbalance < 2·10⁻⁵) |
+| **Validation** | `rhoSimpleFoam` + k-ω SST against the VKI measurements at exit Mach 0.84 (subsonic) and 1.02 (transonic, shock on the suction side); a γ-Re_θ transition model tried on both points (`--transition`) |
+| **Verification** | grid convergence index on three meshes (41k, 106k, 249k cells; `turboai.cfd.gci`), iterative error (loss changes by 0.05 % points when runs are continued to 4000 iterations), remeshing noise (0.06 % points), every case audited for mesh validity, convergence and mass conservation (imbalance < 2·10⁻⁵) |
 | **Viscous heating** | the energy equation of `rhoSimpleFoam` does not include the work of the viscous stresses. It hardly changes the aerodynamics, but for wall temperatures it does: with the term added through a small fvOption ([openfoam-viscous-work](https://github.com/ignaciofuertecarrasco/openfoam-viscous-work)) the recovery factor goes from 0.35 to 0.884 (theory 0.892) and the heat load into the vane rises by 26 % |
 | **Aero-thermal boundary conditions** | adiabatic wall temperature and heat transfer coefficient at engine conditions (10 bar, 1600 K) from two CFD runs; stagnation value within 4 % of the Frössling correlation, within 2 % on a finer mesh |
 | **Campaigns** | parametric blades, local deviations, resumable parallel campaigns: 513 simulations in five data sets |
@@ -55,6 +55,27 @@ blade outline ─► 6-parameter shape family ─► gmsh periodic mesh (y+ ≈ 
 ## CFD against the wind tunnel
 
 ![validation](results/validation/validation.png)
+
+**How good is the mesh?** Three meshes, refined by about 1.6 each time, give the grid convergence index of
+Celik et al. (2008):
+
+![three-mesh study](results/validation/mesh_study.png)
+
+* Exit angle and mass flow converge monotonically; their discretisation uncertainty is negligible (0.02°, 0.15 %).
+* At Mach 1.02 the loss converges: the fine and extra-fine meshes agree to 0.01 points.
+* At Mach 0.84 it oscillates (4.72 / 4.60 / 4.71 %): the fine-mesh value carries a band of about ±0.1 points, of
+  the order of the remeshing noise.
+* The coarse mesh used for the data sets overestimates the loss by 0.13 to 0.22 points at these two points
+  (0.13 to 0.47 points over the whole operating range,
+  [turboai-multifidelity](https://github.com/ignaciofuertecarrasco/turboai-multifidelity)), eight times cheaper per
+  run.
+
+**Why is the transonic shock off?** The fully turbulent model places the suction-side shock of MUR47 at about 96 %
+of the axial chord; the measurements put it near 90 %. With the γ-Re_θ transition model the shock moves to about
+90 %, which supports a laminar boundary layer as the cause, but those runs do not converge (a laminar separation
+near the trailing edge keeps the steady solver oscillating), so they are a pointer, not a result:
+
+![transition model](results/validation/validation_transition.png)
 
 ## Heat transfer and viscous heating
 
@@ -136,6 +157,8 @@ bash scripts/reproduce.sh validation aerothermal             # or selected stage
 | 8 | [cax-components](https://github.com/ignaciofuertecarrasco/cax-components) | CFD, FEA and a differentiable surrogate as Tesseract components |
 | 9 | [vane-incidence](https://github.com/ignaciofuertecarrasco/vane-incidence) | What ±20° of off-design incidence does to loss, heat transfer and metal temperature |
 | 10 | [turboai-neural-operator](https://github.com/ignaciofuertecarrasco/turboai-neural-operator) | Can a neural operator learn the whole flow field from the blade geometry alone? |
+| 11 | [turboai-multifidelity](https://github.com/ignaciofuertecarrasco/turboai-multifidelity) | Many coarse-mesh runs and a few fine-mesh runs: how few fine runs are enough? |
+| 12 | [turboai-agent-eval](https://github.com/ignaciofuertecarrasco/turboai-agent-eval) | How well do small local LLMs use simulation tools, and what does a harness add? |
 
 Overview page: https://ignaciofuertecarrasco.github.io/cax-portfolio/
 

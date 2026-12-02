@@ -22,3 +22,6 @@ docs/
 
 # Single runs of turboai.cfd.run_point (local results)
 results/points/
+
+# Figures made for the private report
+results/report/

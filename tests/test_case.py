@@ -32,3 +32,21 @@ def test_isothermal_wall_and_viscous_work():
 def test_outlet_pressure_sets_the_exit_mach():
     p = CaseParams(P0=1.6e5, p_out=0.5 * 1.6e5)
     assert 1.0 < p.M2is < 1.1
+
+
+def test_transition_model_adds_its_two_fields(tmp_path):
+    from turboai.cfd.case import TRANSITION_FIELDS, CaseParams, retheta_t
+    t = CaseParams(transition=True).tokens()
+    assert t["RAS_MODEL"] == "kOmegaSSTLM" and "ReThetat" in t["TR_SOL"]
+    assert CaseParams().tokens()["TR_DIV"] == ""
+    assert abs(retheta_t(0.01) - 584.3) < 0.1            # Langtry-Menter correlation at Tu = 1 %
+    assert set(TRANSITION_FIELDS) == {"0/gammaInt", "0/ReThetat"}
+
+
+def test_grid_convergence_index_recovers_a_known_order():
+    from turboai.cfd.gci import gci
+    n = [249_354, 105_526, 40_947]
+    phi = [4.5 + 3e3 * (1 / x) ** (1.7 / 2) for x in n]   # exact solution 4.5, order 1.7
+    g = gci(*phi, *n)
+    assert g["convergence"] == "monotonic"
+    assert abs(g["p"] - 1.7) < 1e-6 and abs(g["phi_ext"] - 4.5) < 1e-6

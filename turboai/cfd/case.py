@@ -67,6 +67,7 @@ class CaseParams:
     nproc: int = 1
     wall_T: float = 0.0          # blade wall temperature [K]; 0 means an adiabatic wall
     viscous_work: bool = False   # add the viscous work div(tau & U) to the energy equation (see below)
+    transition: bool = False     # Langtry-Menter gamma-Re_theta transition model (kOmegaSSTLM) instead of kOmegaSST
 
     @property
     def M2is(self) -> float:
@@ -94,6 +95,13 @@ class CaseParams:
             "T_MAX": f"{max(800.0, 1.5 * self.T0):.6g}",
             "LIBS": "libs (turboaiFvOptions);" if self.viscous_work else "",
             "VISCOUS_WORK": "viscousWork { type viscousWork; active yes; }" if self.viscous_work else "",
+            # transition model: two more transported fields (intermittency and transition-onset Reynolds number)
+            "RAS_MODEL": "kOmegaSSTLM" if self.transition else "kOmegaSST",
+            "TR_DIV": ("div(phi,ReThetat) $turbulence;\n    div(phi,gammaInt) $turbulence;"
+                       if self.transition else ""),
+            "TR_SOL": "|ReThetat|gammaInt" if self.transition else "",
+            "TR_RELAX": f"ReThetat {self.relax:g}; gammaInt {self.relax:g};" if self.transition else "",
+            "RETHETA_IN": f"{retheta_t(self.Tu):.6g}",
         }
 
 
@@ -178,7 +186,7 @@ mixture
 }
 """,
     "constant/turbulenceProperties": _HEADER.format(cls="dictionary", obj="turbulenceProperties") + """simulationType RAS;
-RAS { RASModel kOmegaSST; turbulence on; printCoeffs off; }
+RAS { RASModel @RAS_MODEL@; turbulence on; printCoeffs off; }
 """,
 
     # run control, with mass-flow monitors at inlet and outlet ------------------------------------------
@@ -245,6 +253,7 @@ divSchemes
     turbulence      bounded Gauss upwind;
     div(phi,k)      $turbulence;
     div(phi,omega)  $turbulence;
+    @TR_DIV@
     div(((rho*nuEff)*dev2(T(grad(U))))) Gauss linear;
     div(tauU)       Gauss linear;
 }
@@ -256,7 +265,7 @@ wallDist             { method meshWave; }
     "system/fvSolution": _HEADER.format(cls="dictionary", obj="fvSolution") + """solvers
 {
     p               { solver GAMG; smoother GaussSeidel; tolerance 1e-9; relTol 0.05; nCellsInCoarsestLevel 20; }
-    "(U|e|k|omega)" { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-10; relTol 0.1; }
+    "(U|e|k|omega@TR_SOL@)" { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-10; relTol 0.1; }
 }
 SIMPLE
 {
@@ -270,7 +279,7 @@ SIMPLE
 relaxationFactors
 {
     fields    { p 1; }
-    equations { p 1; U @RELAX@; e @RELAX@; k @RELAX@; omega @RELAX@; }
+    equations { p 1; U @RELAX@; e @RELAX@; k @RELAX@; omega @RELAX@; @TR_RELAX@ }
 }
 """,
     # safety net during the first iterations of transonic cases
@@ -306,6 +315,26 @@ patches
 );
 """,
 }
+
+
+# Langtry-Menter transition model: intermittency (1 in the free stream) and the transition-onset momentum-thickness
+# Reynolds number, set at the inlet from the free-stream turbulence intensity
+TRANSITION_FIELDS = {
+    "0/gammaInt": _field("gammaInt", "volScalarField", "[0 0 0 0 0 0 0]", "1",
+                         "type fixedValue; value uniform 1;", "type inletOutlet; inletValue uniform 1; value uniform 1;",
+                         "type zeroGradient;"),
+    "0/ReThetat": _field("ReThetat", "volScalarField", "[0 0 0 0 0 0 0]", "@RETHETA_IN@",
+                         "type fixedValue; value uniform @RETHETA_IN@;",
+                         "type inletOutlet; inletValue uniform @RETHETA_IN@; value uniform @RETHETA_IN@;",
+                         "type zeroGradient;"),
+}
+
+
+def retheta_t(Tu: float) -> float:
+    """Free-stream transition-onset Reynolds number from the turbulence intensity (Langtry and Menter 2009, zero
+    pressure gradient): 1173.51 - 589.428 Tu + 0.2196 / Tu^2 for Tu <= 1.3 %, 331.5 (Tu - 0.5658)^-0.671 above."""
+    tu = max(100.0 * Tu, 0.027)                         # in percent; the correlation is bounded below
+    return 1173.51 - 589.428 * tu + 0.2196 / tu ** 2 if tu <= 1.3 else 331.5 * (tu - 0.5658) ** -0.671
 
 
 # helpers ------------------------------------------------------------------------------------------
@@ -363,6 +392,9 @@ def build_case(case_dir, msh: str | Path | None, params: CaseParams, mesh_from: 
         f = case / rel
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(_fill(text, tokens))
+    if params.transition:
+        for rel, text in TRANSITION_FIELDS.items():
+            (case / rel).write_text(_fill(text, tokens))
     if mesh_from is not None:
         shutil.copytree(Path(mesh_from) / "constant/polyMesh", case / "constant/polyMesh")
     else:
@@ -416,7 +448,7 @@ def run_case(case_dir, nproc: int = 1, startup_iters: int = 300) -> Path:
                        "writeInterval", str(startup_iters)))
         for relax, log in ((0.3, "log.solver.stage1"), (0.15, "log.solver.stage1.retry")):
             (sysd / "fvSolution").write_text(
-                re.sub(r"(U|e|k|omega) [0-9.]+;", rf"\g<1> {relax};", final["fvSolution"])
+                re.sub(r"(U|e|k|omega|ReThetat|gammaInt) [0-9.]+;", rf"\g<1> {relax};", final["fvSolution"])
                 .replace("residualControl {", "residualControl_off {"))
             if sh(solver, case, log, check=False) == 0:
                 break
