@@ -56,8 +56,8 @@ blade outline ─► 6-parameter shape family ─► gmsh periodic mesh (y+ ≈ 
 
 ![validation](results/validation/validation.png)
 
-**How good is the mesh?** Three meshes, refined by about 1.6 each time, give the grid convergence index of
-Celik et al. (2008):
+**Mesh study.** Three meshes with a refinement ratio of about 1.6, and the grid convergence index of Celik et al.
+(2008):
 
 ![three-mesh study](results/validation/mesh_study.png)
 
@@ -70,10 +70,11 @@ Celik et al. (2008):
   [turboai-multifidelity](https://github.com/ignaciofuertecarrasco/turboai-multifidelity)), eight times cheaper per
   run.
 
-**Why is the transonic shock off?** The fully turbulent model places the suction-side shock of MUR47 at about 96 %
+**Shock position at exit Mach 1.02.** The fully turbulent model places the suction-side shock of MUR47 at about 96 %
 of the axial chord; the measurements put it near 90 %. With the γ-Re_θ transition model the shock moves to about
-90 %, which supports a laminar boundary layer as the cause, but those runs do not converge (a laminar separation
-near the trailing edge keeps the steady solver oscillating), so they are a pointer, not a result:
+90 %, which suggests that in the test the boundary layer stays laminar up to the shock. Those runs do not converge,
+because a laminar separation near the trailing edge keeps the steady solver oscillating, so I only take them as an
+indication:
 
 ![transition model](results/validation/validation_transition.png)
 
@@ -86,7 +87,7 @@ adiabatic wall temperature on the suction side is up to 150 K lower; with viscou
 recovery factor is close to the turbulent value Pr^(1/3). The resulting hot-gas table is the thermal load of the cooled-vane FEA in
 [vane-thermomech](https://github.com/ignaciofuertecarrasco/vane-thermomech).
 
-## A blade family for design and learning
+## Parametric blade family
 
 ![geometry family](results/geometry_family.png)
 
@@ -145,19 +146,19 @@ bash scripts/reproduce.sh validation aerothermal             # or selected stage
 <!-- footer:start -->
 ## The series
 
-| # | Project | Question |
+| # | Project | Contents |
 |:-:|---|---|
 | 1 | **TurboAI** (this one) | OpenFOAM CFD of a transonic vane, checked against the wind tunnel, with a Python API |
 | 2 | [openfoam-viscous-work](https://github.com/ignaciofuertecarrasco/openfoam-viscous-work) | Viscous heating in the rhoSimpleFoam energy equation, added as an fvOption |
-| 3 | [turboai-surrogates](https://github.com/ignaciofuertecarrasco/turboai-surrogates) | How few CFD runs does a millisecond surrogate need? |
-| 4 | [turboai-shape-ml](https://github.com/ignaciofuertecarrasco/turboai-shape-ml) | Gaussian processes or a graph network over blade shape? Design checked by CFD |
-| 5 | [turboai-damage](https://github.com/ignaciofuertecarrasco/turboai-damage) | Where does a 0.4 mm defect hurt, and can a model tell without CFD? |
-| 6 | [turboai-agent](https://github.com/ignaciofuertecarrasco/turboai-agent) | The toolbox as typed tools for an LLM agent (MCP) |
+| 3 | [turboai-surrogates](https://github.com/ignaciofuertecarrasco/turboai-surrogates) | Gaussian-process surrogates over the operating range, active learning, web demo |
+| 4 | [turboai-shape-ml](https://github.com/ignaciofuertecarrasco/turboai-shape-ml) | Surrogates over the blade shape (Gaussian processes, MeshGraphNet), shape optimisation, inverse design |
+| 5 | [turboai-damage](https://github.com/ignaciofuertecarrasco/turboai-damage) | Effect of a 0.4 mm bump or dent on the loss: CFD map and hybrid surrogate |
+| 6 | [turboai-agent](https://github.com/ignaciofuertecarrasco/turboai-agent) | MCP server with the CFD and surrogate tools for an LLM agent |
 | 7 | [vane-thermomech](https://github.com/ignaciofuertecarrasco/vane-thermomech) | CAD → mesh → thermal, static and modal FEA of the cooled vane, CAM, ML data set |
 | 8 | [cax-components](https://github.com/ignaciofuertecarrasco/cax-components) | CFD, FEA and a differentiable surrogate as Tesseract components |
-| 9 | [vane-incidence](https://github.com/ignaciofuertecarrasco/vane-incidence) | What ±20° of off-design incidence does to loss, heat transfer and metal temperature |
-| 10 | [turboai-neural-operator](https://github.com/ignaciofuertecarrasco/turboai-neural-operator) | Can a neural operator learn the whole flow field from the blade geometry alone? |
-| 11 | [turboai-multifidelity](https://github.com/ignaciofuertecarrasco/turboai-multifidelity) | Many coarse-mesh runs and a few fine-mesh runs: how few fine runs are enough? |
+| 9 | [vane-incidence](https://github.com/ignaciofuertecarrasco/vane-incidence) | Loss, heat transfer and metal temperature at inlet angles from -20° to +20° |
+| 10 | [turboai-neural-operator](https://github.com/ignaciofuertecarrasco/turboai-neural-operator) | Fourier neural operator that predicts the flow field around the vane |
+| 11 | [turboai-multifidelity](https://github.com/ignaciofuertecarrasco/turboai-multifidelity) | Co-kriging with many coarse-mesh runs and a few fine-mesh runs, cost study |
 
 Overview page: https://ignaciofuertecarrasco.github.io/cax-portfolio/
 
