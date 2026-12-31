@@ -132,7 +132,8 @@ def outlet_averages(mesh, P0, dz=SPAN_2D):
 def convergence(case: Path):
     """Inlet/outlet mass-flow imbalance at the end of the run and the drift over the last 10 %."""
     def history(name):
-        # a restarted run writes a second file (surfaceFieldValue_<time>.dat); use the newest one
+        # a restarted run writes into a new folder named by its start time, or adds a
+        # surfaceFieldValue_<time>.dat beside an existing file; use the newest one
         files = sorted((case / "postProcessing" / name).glob("*/surfaceFieldValue*.dat"),
                        key=lambda f: f.stat().st_mtime)
         if not files:
